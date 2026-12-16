@@ -192,3 +192,18 @@ Route::post('/api/footer', function (Request $request) {
     Storage::disk('local')->put('footer.json', json_encode($data['data']));
     return response()->json(['ok' => true]);
 });
+
+// Correo de cumpleaños para Joel Lopez
+Route::get('/cumpleanos/preview', function () {
+    return new \App\Mail\BirthdayMail('Joel Lopez');
+});
+
+Route::get('/cumpleanos/enviar', function () {
+    try {
+        \Illuminate\Support\Facades\Mail::to("jlopez@julls.net")->cc("jlopez@sncpharma.com")
+            ->send(new \App\Mail\BirthdayMail('Joel Lopez'));
+        return response()->json(['ok' => true, 'mensaje' => 'Correo enviado a jlopez@julls.net y jlopez@sncpharma.com']);
+    } catch (\Throwable $e) {
+        return response()->json(['ok' => false, 'error' => $e->getMessage()], 500);
+    }
+});
